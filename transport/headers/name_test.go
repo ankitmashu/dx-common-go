@@ -45,3 +45,14 @@ func TestNameIsStripped(t *testing.T) {
 		t.Errorf("left %v", h)
 	}
 }
+
+func TestIssuerRoundTrip(t *testing.T) {
+	const iss = "https://v2.dev.iudx.io/auth/realms/iudx-v2"
+	h, err := Project(auth.DxUser{ID: "u-1", Issuer: iss})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u, err := Parse(h); err != nil || u.Issuer != iss {
+		t.Errorf("%+v, %v", u, err)
+	}
+}
