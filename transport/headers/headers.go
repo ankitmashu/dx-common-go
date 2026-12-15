@@ -40,6 +40,7 @@
 //	X-Subject-Id          stable user identifier (sub claim)
 //	X-Subject-Email       optional
 //	X-Subject-Name        optional display name, percent-encoded
+//	X-Subject-Issuer      optional issuer of the caller's token
 //	X-Subject-Roles       comma-joined realm roles
 //	X-Subject-Org-Id      organisation the user belongs to
 //	X-Agent-Subject       acting agent (RFC 8693 act.sub) — delegated calls only
@@ -69,9 +70,12 @@ const (
 	HdrSubjectEmail = "X-Subject-Email"
 	// HdrSubjectName is the user's display name, percent-encoded: a name may
 	// hold characters a header (or gRPC metadata) value cannot.
-	HdrSubjectName  = "X-Subject-Name"
-	HdrSubjectRoles = "X-Subject-Roles"
-	HdrSubjectOrgID = "X-Subject-Org-Id"
+	HdrSubjectName = "X-Subject-Name"
+	// HdrSubjectIssuer is the iss of the token the gateway verified, for the
+	// audit trail.
+	HdrSubjectIssuer = "X-Subject-Issuer"
+	HdrSubjectRoles  = "X-Subject-Roles"
+	HdrSubjectOrgID  = "X-Subject-Org-Id"
 	// Agent headers are minted only for delegated (agent-acting) requests.
 	HdrAgentSubject = "X-Agent-Subject"
 	HdrDelegationID = "X-Delegation-Id"
@@ -103,7 +107,7 @@ const (
 // header a client can set. Adding a header above without adding it here is the
 // mistake this list prevents.
 var All = []string{
-	HdrSubjectID, HdrSubjectEmail, HdrSubjectName, HdrSubjectRoles,
+	HdrSubjectID, HdrSubjectEmail, HdrSubjectName, HdrSubjectIssuer, HdrSubjectRoles,
 	HdrSubjectOrgID, HdrAgentSubject, HdrDelegationID,
 	HdrSubjectAppID, HdrSubjectScopes, HdrSubjectDelegateeID,
 }
@@ -152,6 +156,9 @@ func Project(user auth.DxUser) (http.Header, error) {
 	}
 	if user.Name != "" {
 		h.Set(HdrSubjectName, url.PathEscape(user.Name))
+	}
+	if user.Issuer != "" {
+		h.Set(HdrSubjectIssuer, user.Issuer)
 	}
 	if joined := joinRoles(user.Roles); joined != "" {
 		h.Set(HdrSubjectRoles, joined)
@@ -211,6 +218,7 @@ func Parse(h http.Header) (auth.DxUser, error) {
 		ID:             id,
 		Email:          h.Get(HdrSubjectEmail),
 		Name:           unescapeName(h.Get(HdrSubjectName)),
+		Issuer:         h.Get(HdrSubjectIssuer),
 		Roles:          splitRoles(h.Get(HdrSubjectRoles)),
 		OrganisationID: h.Get(HdrSubjectOrgID),
 		AgentSubject:   h.Get(HdrAgentSubject),
