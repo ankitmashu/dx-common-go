@@ -136,6 +136,9 @@ message Item {
   // The item's type as its document spells it, e.g. adex:DataBank: the last
   // of its types, as Java's share listings report it.
   string stored_type = 11;
+  // How the item's data can be delivered (api, file, sub, ...): the union of
+  // its resource servers' accessTypes, sorted. Empty when it lists none.
+  repeated string access_types = 12;
 }
 
 message TransferOwnershipRequest {

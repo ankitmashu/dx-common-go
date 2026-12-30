@@ -52,10 +52,13 @@ func (s Spec) Parse(q url.Values) (Request, error) {
 func (s Spec) parseTimes(q url.Values) ([]TimeFilter, error) {
 	var out []TimeFilter
 	for _, t := range s.times {
-		timeName, endName, relName := t.params()
-		timeStr := strings.TrimSpace(q.Get(timeName))
-		endStr := strings.TrimSpace(q.Get(endName))
-		relStr := strings.TrimSpace(q.Get(relName))
+		p := t.params()
+		timeStr := strings.TrimSpace(q.Get(p.time))
+		relStr := strings.TrimSpace(q.Get(p.rel))
+		endStr, err := rangeEnd(q, p)
+		if err != nil {
+			return nil, err
+		}
 		if timeStr == "" && endStr == "" && relStr == "" {
 			continue // this temporal field was not queried
 		}
@@ -66,6 +69,19 @@ func (s Spec) parseTimes(q url.Values) ([]TimeFilter, error) {
 		out = append(out, tf)
 	}
 	return out, nil
+}
+
+// rangeEnd reads the range end under either accepted name. Two different values
+// are refused, since picking one would silently ignore the other.
+func rangeEnd(q url.Values, p timeParams) (string, error) {
+	end, alias := strings.TrimSpace(q.Get(p.end)), strings.TrimSpace(q.Get(p.endAlias))
+	if end != "" && alias != "" && end != alias {
+		return "", errors.Validation(p.end + " and " + p.endAlias + " are the same parameter; send only one")
+	}
+	if end == "" {
+		return alias, nil
+	}
+	return end, nil
 }
 
 // buildTime validates one temporal query and resolves it to a TimeFilter.
@@ -85,7 +101,7 @@ func buildTime(key Key, rel, timeStr, endStr string) (TimeFilter, error) {
 	switch r {
 	case Between:
 		if timeStr == "" || endStr == "" {
-			return TimeFilter{}, errors.Validation("both time and endTime are required for '" + rel + "'")
+			return TimeFilter{}, errors.Validation("both time and endtime are required for '" + rel + "'")
 		}
 		from, err := parseTS(timeStr)
 		if err != nil {
@@ -96,7 +112,7 @@ func buildTime(key Key, rel, timeStr, endStr string) (TimeFilter, error) {
 			return TimeFilter{}, err
 		}
 		if from.After(to) {
-			return TimeFilter{}, errors.Validation("time must be before or equal to endTime")
+			return TimeFilter{}, errors.Validation("time must be before or equal to endtime")
 		}
 		return TimeFilter{Key: key, Rel: Between, From: from, To: to}, nil
 	case After, Before:

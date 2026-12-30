@@ -114,28 +114,36 @@ func Allowed(vals ...string) Opt {
 // Time declares a temporal filter on one field.
 //
 // A default time field is queried through the canonical bare parameters
-// time/endTime/timerel. A named time field (for an endpoint with more than one
-// temporal column) is queried through <api>_time/<api>_endTime/<api>_timerel —
-// always the API name, never a DB column.
+// time/endtime/timerel. A named time field (for an endpoint with more than one
+// temporal column) is queried through <api>_time/<api>_endtime/<api>_timerel —
+// always the API name, never a DB column. The range end is also accepted as
+// endTime, for callers written against that spelling.
 type Time struct {
 	api   string
 	key   Key
 	named bool
 }
 
-// DefaultTime enables the bare time/endTime/timerel query on a field.
+// DefaultTime enables the bare time/endtime/timerel query on a field.
 func DefaultTime(api string, key Key) Time { return Time{api: api, key: key} }
 
 // NamedTime enables a field-prefixed temporal query, for endpoints with several
 // temporal fields.
 func NamedTime(api string, key Key) Time { return Time{api: api, key: key, named: true} }
 
-// params returns this time field's three query parameter names.
-func (t Time) params() (timeName, endName, relName string) {
+// timeParams are one time field's query parameter names.
+type timeParams struct {
+	time, end, endAlias, rel string
+}
+
+func (p timeParams) names() []string { return []string{p.time, p.end, p.endAlias, p.rel} }
+
+func (t Time) params() timeParams {
+	prefix := ""
 	if t.named {
-		return t.api + "_time", t.api + "_endTime", t.api + "_timerel"
+		prefix = t.api + "_"
 	}
-	return "time", "endTime", "timerel"
+	return timeParams{time: prefix + "time", end: prefix + "endtime", endAlias: prefix + "endTime", rel: prefix + "timerel"}
 }
 
 // Spec is an operation's immutable filter contract.
@@ -222,13 +230,14 @@ func (s Spec) TimeKeys() []Key {
 }
 
 func computeNames(s Spec) []string {
-	set := make(map[string]struct{}, len(s.fields)+len(s.times)*3)
+	set := make(map[string]struct{}, len(s.fields)+len(s.times)*4)
 	for api := range s.fields {
 		set[api] = struct{}{}
 	}
 	for _, t := range s.times {
-		tn, en, rn := t.params()
-		set[tn], set[en], set[rn] = struct{}{}, struct{}{}, struct{}{}
+		for _, n := range t.params().names() {
+			set[n] = struct{}{}
+		}
 	}
 	out := make([]string, 0, len(set))
 	for n := range set {
