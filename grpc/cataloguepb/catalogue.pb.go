@@ -414,7 +414,10 @@ type Item struct {
 	HierarchyNodeId string `protobuf:"bytes,10,opt,name=hierarchy_node_id,json=hierarchyNodeId,proto3" json:"hierarchy_node_id,omitempty"`
 	// The item's type as its document spells it, e.g. adex:DataBank: the last
 	// of its types, as Java's share listings report it.
-	StoredType    string `protobuf:"bytes,11,opt,name=stored_type,json=storedType,proto3" json:"stored_type,omitempty"`
+	StoredType string `protobuf:"bytes,11,opt,name=stored_type,json=storedType,proto3" json:"stored_type,omitempty"`
+	// How the item's data can be delivered (api, file, sub, ...): the union of
+	// its resource servers' accessTypes, sorted. Empty when it lists none.
+	AccessTypes   []string `protobuf:"bytes,12,rep,name=access_types,json=accessTypes,proto3" json:"access_types,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -524,6 +527,13 @@ func (x *Item) GetStoredType() string {
 		return x.StoredType
 	}
 	return ""
+}
+
+func (x *Item) GetAccessTypes() []string {
+	if x != nil {
+		return x.AccessTypes
+	}
+	return nil
 }
 
 type TransferOwnershipRequest struct {
@@ -743,7 +753,7 @@ const file_dx_catalogue_v1_catalogue_proto_rawDesc = "" +
 	"\fis_delegator\x18\x02 \x01(\bR\visDelegator\x12\x10\n" +
 	"\x03did\x18\x03 \x01(\tR\x03did\"8\n" +
 	"\x19GetItemWithAccessResponse\x12\x1b\n" +
-	"\titem_json\x18\x01 \x01(\fR\bitemJson\"\xfa\x02\n" +
+	"\titem_json\x18\x01 \x01(\fR\bitemJson\"\x9d\x03\n" +
 	"\x04Item\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x12\n" +
@@ -757,7 +767,8 @@ const file_dx_catalogue_v1_catalogue_proto_rawDesc = "" +
 	"\x11hierarchy_node_id\x18\n" +
 	" \x01(\tR\x0fhierarchyNodeId\x12\x1f\n" +
 	"\vstored_type\x18\v \x01(\tR\n" +
-	"storedType\"u\n" +
+	"storedType\x12!\n" +
+	"\faccess_types\x18\f \x03(\tR\vaccessTypes\"u\n" +
 	"\x18TransferOwnershipRequest\x12\x15\n" +
 	"\x06org_id\x18\x01 \x01(\tR\x05orgId\x12 \n" +
 	"\fold_owner_id\x18\x02 \x01(\tR\n" +

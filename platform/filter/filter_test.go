@@ -142,7 +142,7 @@ func TestNames(t *testing.T) {
 	s := specForTest(t)
 	want := map[string]bool{
 		"entityType": true, "status": true, "orgName": true,
-		"time": true, "endTime": true, "timerel": true,
+		"time": true, "endtime": true, "endTime": true, "timerel": true,
 	}
 	got := s.Names()
 	if len(got) != len(want) {
