@@ -325,7 +325,7 @@ func NewRouter(spec RouterSpec, sets ...RouteSet) http.Handler {
 		})
 	})
 
-	return r
+	return acceptTrailingSlash(r)
 }
 
 // splitRoutes separates public from protected routes, flattening each set's
