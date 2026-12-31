@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package dx.user.v1;
+
+option go_package = "github.com/datakaveri/dx-common-go/grpc/userpb;userpb";
+
+// ProfileService names users for other platform services, which store user ids
+// only and must not keep names of their own.
+//
+// Internal only. The caller is the verified WORKLOAD (metadata, checked by the
+// platform interceptor); dx-user-go keeps an allowlist of callers
+// (profile_callers). A caller not listed is PERMISSION_DENIED.
+service ProfileService {
+  // GetProfiles names up to 100 users in one call. dx-community-layer-go asks
+  // it for the authors, commenters and participants it shows.
+  //
+  // A user who does not exist (any more) is left out of the answer, which is in
+  // no particular order. INVALID_ARGUMENT for no ids, more than 100, or an id
+  // that is not a UUID; UNAVAILABLE when the identity provider cannot answer.
+  rpc GetProfiles(GetProfilesRequest) returns (GetProfilesResponse);
+}
+
+message GetProfilesRequest {
+  // The users (Keycloak subjects), UUIDs.
+  repeated string user_ids = 1;
+}
+
+message Profile {
+  string user_id = 1;
+  // First and last name; empty when the account has neither.
+  string name = 2;
+  // Personal data: the caller decides who may see it.
+  string email = 3;
+}
+
+message GetProfilesResponse {
+  repeated Profile profiles = 1;
+}
