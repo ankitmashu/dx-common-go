@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	SharingService_ListSharedItems_FullMethodName = "/dx.user.v1.SharingService/ListSharedItems"
+	SharingService_ListSharedItems_FullMethodName    = "/dx.user.v1.SharingService/ListSharedItems"
+	SharingService_CleanUpDeletedItem_FullMethodName = "/dx.user.v1.SharingService/CleanUpDeletedItem"
 )
 
 // SharingServiceClient is the client API for SharingService service.
@@ -38,6 +39,13 @@ type SharingServiceClient interface {
 	//
 	// INVALID_ARGUMENT for ids that are not UUIDs.
 	ListSharedItems(ctx context.Context, in *ListSharedItemsRequest, opts ...grpc.CallOption) (*ListSharedItemsResponse, error)
+	// CleanUpDeletedItem clears what dx-user-go holds for an item, for
+	// dx-catalogue-go once the item is deleted: its active shares end (they stay
+	// on record as DELETED, as after a revoke) and its asset requests are
+	// removed for good. Safe to repeat.
+	//
+	// INVALID_ARGUMENT for an id that is not a UUID.
+	CleanUpDeletedItem(ctx context.Context, in *CleanUpDeletedItemRequest, opts ...grpc.CallOption) (*CleanUpDeletedItemResponse, error)
 }
 
 type sharingServiceClient struct {
@@ -52,6 +60,16 @@ func (c *sharingServiceClient) ListSharedItems(ctx context.Context, in *ListShar
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListSharedItemsResponse)
 	err := c.cc.Invoke(ctx, SharingService_ListSharedItems_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sharingServiceClient) CleanUpDeletedItem(ctx context.Context, in *CleanUpDeletedItemRequest, opts ...grpc.CallOption) (*CleanUpDeletedItemResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CleanUpDeletedItemResponse)
+	err := c.cc.Invoke(ctx, SharingService_CleanUpDeletedItem_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -74,6 +92,13 @@ type SharingServiceServer interface {
 	//
 	// INVALID_ARGUMENT for ids that are not UUIDs.
 	ListSharedItems(context.Context, *ListSharedItemsRequest) (*ListSharedItemsResponse, error)
+	// CleanUpDeletedItem clears what dx-user-go holds for an item, for
+	// dx-catalogue-go once the item is deleted: its active shares end (they stay
+	// on record as DELETED, as after a revoke) and its asset requests are
+	// removed for good. Safe to repeat.
+	//
+	// INVALID_ARGUMENT for an id that is not a UUID.
+	CleanUpDeletedItem(context.Context, *CleanUpDeletedItemRequest) (*CleanUpDeletedItemResponse, error)
 	mustEmbedUnimplementedSharingServiceServer()
 }
 
@@ -86,6 +111,9 @@ type UnimplementedSharingServiceServer struct{}
 
 func (UnimplementedSharingServiceServer) ListSharedItems(context.Context, *ListSharedItemsRequest) (*ListSharedItemsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSharedItems not implemented")
+}
+func (UnimplementedSharingServiceServer) CleanUpDeletedItem(context.Context, *CleanUpDeletedItemRequest) (*CleanUpDeletedItemResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CleanUpDeletedItem not implemented")
 }
 func (UnimplementedSharingServiceServer) mustEmbedUnimplementedSharingServiceServer() {}
 func (UnimplementedSharingServiceServer) testEmbeddedByValue()                        {}
@@ -126,6 +154,24 @@ func _SharingService_ListSharedItems_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SharingService_CleanUpDeletedItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CleanUpDeletedItemRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SharingServiceServer).CleanUpDeletedItem(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SharingService_CleanUpDeletedItem_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SharingServiceServer).CleanUpDeletedItem(ctx, req.(*CleanUpDeletedItemRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SharingService_ServiceDesc is the grpc.ServiceDesc for SharingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -136,6 +182,10 @@ var SharingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListSharedItems",
 			Handler:    _SharingService_ListSharedItems_Handler,
+		},
+		{
+			MethodName: "CleanUpDeletedItem",
+			Handler:    _SharingService_CleanUpDeletedItem_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
