@@ -123,7 +123,7 @@ func TestProject_RefusesCommaInRole(t *testing.T) {
 func TestStripRemovesEveryHeader(t *testing.T) {
 	h, err := Project(auth.DxUser{
 		ID: "u-1", Email: "e@x.io", Name: "n", Issuer: "https://kc/realm", Roles: []string{"r"},
-		OrganisationID: "o", AgentSubject: "a", DelegationID: "d",
+		OrganisationID: "o", OrganisationName: "O", AgentSubject: "a", DelegationID: "d",
 		AppID: "app-1", Scopes: []auth.DelegationScopeEntry{{Scope: "data-access"}},
 		DelegateeID: "caller-1",
 	})

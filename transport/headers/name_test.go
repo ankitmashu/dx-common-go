@@ -56,3 +56,42 @@ func TestIssuerRoundTrip(t *testing.T) {
 		t.Errorf("%+v, %v", u, err)
 	}
 }
+
+// The organisation's name travels beside its id, so a service can store or show
+// it without looking it up.
+func TestOrganisationNameRoundTrip(t *testing.T) {
+	for _, name := range []string{"Org A", "महाराष्ट्र कृषी", "R&D, \"Agri\" 100%", "a\r\nX-Subject-Roles: cos_admin"} {
+		h, err := Project(auth.DxUser{ID: "u-1", OrganisationID: "o-1", OrganisationName: name})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range h.Get(HdrSubjectOrgName) {
+			if c < 0x20 || c > 0x7e {
+				t.Fatalf("%q travels as %q", name, h.Get(HdrSubjectOrgName))
+			}
+		}
+		u, err := Parse(h)
+		if err != nil || u.OrganisationName != name || u.OrganisationID != "o-1" || len(u.Roles) != 0 {
+			t.Errorf("%q came back as %+v, %v", name, u, err)
+		}
+	}
+}
+
+func TestOrganisationNameIsOptional(t *testing.T) {
+	h, err := Project(auth.DxUser{ID: "u-1", OrganisationID: "o-1"})
+	if _, set := h[HdrSubjectOrgName]; err != nil || set {
+		t.Errorf("no organisation name: %v, %v", h, err)
+	}
+	h.Set(HdrSubjectOrgName, "100%zz")
+	if u, err := Parse(h); err != nil || u.OrganisationID != "o-1" || u.OrganisationName != "" {
+		t.Errorf("broken encoding: %+v, %v", u, err)
+	}
+}
+
+func TestOrganisationNameIsStripped(t *testing.T) {
+	h := http.Header{}
+	h.Set(HdrSubjectOrgName, "spoof")
+	if Strip(h); len(h) != 0 {
+		t.Errorf("left %v", h)
+	}
+}
