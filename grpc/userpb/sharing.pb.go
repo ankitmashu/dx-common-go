@@ -120,6 +120,87 @@ func (x *ListSharedItemsResponse) GetItemIds() []string {
 	return nil
 }
 
+type CleanUpDeletedItemRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The deleted item, UUID.
+	ItemId        string `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CleanUpDeletedItemRequest) Reset() {
+	*x = CleanUpDeletedItemRequest{}
+	mi := &file_dx_user_v1_sharing_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CleanUpDeletedItemRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CleanUpDeletedItemRequest) ProtoMessage() {}
+
+func (x *CleanUpDeletedItemRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_dx_user_v1_sharing_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CleanUpDeletedItemRequest.ProtoReflect.Descriptor instead.
+func (*CleanUpDeletedItemRequest) Descriptor() ([]byte, []int) {
+	return file_dx_user_v1_sharing_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CleanUpDeletedItemRequest) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+type CleanUpDeletedItemResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CleanUpDeletedItemResponse) Reset() {
+	*x = CleanUpDeletedItemResponse{}
+	mi := &file_dx_user_v1_sharing_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CleanUpDeletedItemResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CleanUpDeletedItemResponse) ProtoMessage() {}
+
+func (x *CleanUpDeletedItemResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_dx_user_v1_sharing_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CleanUpDeletedItemResponse.ProtoReflect.Descriptor instead.
+func (*CleanUpDeletedItemResponse) Descriptor() ([]byte, []int) {
+	return file_dx_user_v1_sharing_proto_rawDescGZIP(), []int{3}
+}
+
 var File_dx_user_v1_sharing_proto protoreflect.FileDescriptor
 
 const file_dx_user_v1_sharing_proto_rawDesc = "" +
@@ -130,9 +211,13 @@ const file_dx_user_v1_sharing_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x15\n" +
 	"\x06org_id\x18\x02 \x01(\tR\x05orgId\"4\n" +
 	"\x17ListSharedItemsResponse\x12\x19\n" +
-	"\bitem_ids\x18\x01 \x03(\tR\aitemIds2l\n" +
+	"\bitem_ids\x18\x01 \x03(\tR\aitemIds\"4\n" +
+	"\x19CleanUpDeletedItemRequest\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\"\x1c\n" +
+	"\x1aCleanUpDeletedItemResponse2\xd1\x01\n" +
 	"\x0eSharingService\x12Z\n" +
-	"\x0fListSharedItems\x12\".dx.user.v1.ListSharedItemsRequest\x1a#.dx.user.v1.ListSharedItemsResponseB7Z5github.com/datakaveri/dx-common-go/grpc/userpb;userpbb\x06proto3"
+	"\x0fListSharedItems\x12\".dx.user.v1.ListSharedItemsRequest\x1a#.dx.user.v1.ListSharedItemsResponse\x12c\n" +
+	"\x12CleanUpDeletedItem\x12%.dx.user.v1.CleanUpDeletedItemRequest\x1a&.dx.user.v1.CleanUpDeletedItemResponseB7Z5github.com/datakaveri/dx-common-go/grpc/userpb;userpbb\x06proto3"
 
 var (
 	file_dx_user_v1_sharing_proto_rawDescOnce sync.Once
@@ -146,16 +231,20 @@ func file_dx_user_v1_sharing_proto_rawDescGZIP() []byte {
 	return file_dx_user_v1_sharing_proto_rawDescData
 }
 
-var file_dx_user_v1_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_dx_user_v1_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_dx_user_v1_sharing_proto_goTypes = []any{
-	(*ListSharedItemsRequest)(nil),  // 0: dx.user.v1.ListSharedItemsRequest
-	(*ListSharedItemsResponse)(nil), // 1: dx.user.v1.ListSharedItemsResponse
+	(*ListSharedItemsRequest)(nil),     // 0: dx.user.v1.ListSharedItemsRequest
+	(*ListSharedItemsResponse)(nil),    // 1: dx.user.v1.ListSharedItemsResponse
+	(*CleanUpDeletedItemRequest)(nil),  // 2: dx.user.v1.CleanUpDeletedItemRequest
+	(*CleanUpDeletedItemResponse)(nil), // 3: dx.user.v1.CleanUpDeletedItemResponse
 }
 var file_dx_user_v1_sharing_proto_depIdxs = []int32{
 	0, // 0: dx.user.v1.SharingService.ListSharedItems:input_type -> dx.user.v1.ListSharedItemsRequest
-	1, // 1: dx.user.v1.SharingService.ListSharedItems:output_type -> dx.user.v1.ListSharedItemsResponse
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	2, // 1: dx.user.v1.SharingService.CleanUpDeletedItem:input_type -> dx.user.v1.CleanUpDeletedItemRequest
+	1, // 2: dx.user.v1.SharingService.ListSharedItems:output_type -> dx.user.v1.ListSharedItemsResponse
+	3, // 3: dx.user.v1.SharingService.CleanUpDeletedItem:output_type -> dx.user.v1.CleanUpDeletedItemResponse
+	2, // [2:4] is the sub-list for method output_type
+	0, // [0:2] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -172,7 +261,7 @@ func file_dx_user_v1_sharing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dx_user_v1_sharing_proto_rawDesc), len(file_dx_user_v1_sharing_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

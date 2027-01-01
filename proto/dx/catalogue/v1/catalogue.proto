@@ -65,6 +65,17 @@ service CatalogueService {
   // Errors: INVALID_ARGUMENT (item_id not a UUID, use unspecified),
   //         NOT_FOUND (no such item), UNAUTHENTICATED, PERMISSION_DENIED.
   rpc CountUse(CountUseRequest) returns (CountUseResponse);
+
+  // SelectItemsByActivity keeps the ids whose item is active, or those whose
+  // item exists but is not: dx-user-go filters its share listings with it.
+  // Active is what public search shows: published, verified and, for a data
+  // bank or an AI model, with its data uploaded. No end-user visibility
+  // applies. Served only to the workloads the catalogue lists as activity
+  // callers.
+  //
+  // Errors: INVALID_ARGUMENT (no ids, or more than 1000), UNAUTHENTICATED,
+  //         PERMISSION_DENIED.
+  rpc SelectItemsByActivity(SelectItemsByActivityRequest) returns (SelectItemsByActivityResponse);
 }
 
 message GetItemRequest {
@@ -139,6 +150,12 @@ message Item {
   // How the item's data can be delivered (api, file, sub, ...): the union of
   // its resource servers' accessTypes, sorted. Empty when it lists none.
   repeated string access_types = 12;
+  // Where the item is in its life, as its document says: itemStatus (e.g.
+  // VERIFIED) and publishStatus (e.g. ACTIVE), empty when it has none.
+  string item_status = 13;
+  string publish_status = 14;
+  // dataUploadStatus; unset when the document has none.
+  optional bool data_upload_status = 15;
 }
 
 message TransferOwnershipRequest {
@@ -169,3 +186,15 @@ message CountUseRequest {
 }
 
 message CountUseResponse {}
+
+message SelectItemsByActivityRequest {
+  // Item ids, at most 1000.
+  repeated string item_ids = 1;
+  // True: the active ones. False: those in the catalogue that are not active.
+  bool active = 2;
+}
+
+message SelectItemsByActivityResponse {
+  // The ids kept, in no particular order.
+  repeated string item_ids = 1;
+}
