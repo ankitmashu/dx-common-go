@@ -43,6 +43,7 @@
 //	X-Subject-Issuer      optional issuer of the caller's token
 //	X-Subject-Roles       comma-joined realm roles
 //	X-Subject-Org-Id      organisation the user belongs to
+//	X-Subject-Org-Name    optional name of that organisation, percent-encoded
 //	X-Agent-Subject       acting agent (RFC 8693 act.sub) — delegated calls only
 //	X-Delegation-Id       delegation grant reference — delegated calls only
 //	X-Subject-App-Id      application credential id — app calls only
@@ -76,6 +77,9 @@ const (
 	HdrSubjectIssuer = "X-Subject-Issuer"
 	HdrSubjectRoles  = "X-Subject-Roles"
 	HdrSubjectOrgID  = "X-Subject-Org-Id"
+	// HdrSubjectOrgName is the name of that organisation, percent-encoded as
+	// HdrSubjectName is.
+	HdrSubjectOrgName = "X-Subject-Org-Name"
 	// Agent headers are minted only for delegated (agent-acting) requests.
 	HdrAgentSubject = "X-Agent-Subject"
 	HdrDelegationID = "X-Delegation-Id"
@@ -108,7 +112,7 @@ const (
 // mistake this list prevents.
 var All = []string{
 	HdrSubjectID, HdrSubjectEmail, HdrSubjectName, HdrSubjectIssuer, HdrSubjectRoles,
-	HdrSubjectOrgID, HdrAgentSubject, HdrDelegationID,
+	HdrSubjectOrgID, HdrSubjectOrgName, HdrAgentSubject, HdrDelegationID,
 	HdrSubjectAppID, HdrSubjectScopes, HdrSubjectDelegateeID,
 }
 
@@ -166,6 +170,9 @@ func Project(user auth.DxUser) (http.Header, error) {
 	if user.OrganisationID != "" {
 		h.Set(HdrSubjectOrgID, user.OrganisationID)
 	}
+	if user.OrganisationName != "" {
+		h.Set(HdrSubjectOrgName, url.PathEscape(user.OrganisationName))
+	}
 	if user.AgentSubject != "" {
 		h.Set(HdrAgentSubject, user.AgentSubject)
 	}
@@ -215,17 +222,18 @@ func Parse(h http.Header) (auth.DxUser, error) {
 		return auth.DxUser{}, ErrNoSubject
 	}
 	return auth.DxUser{
-		ID:             id,
-		Email:          h.Get(HdrSubjectEmail),
-		Name:           unescapeName(h.Get(HdrSubjectName)),
-		Issuer:         h.Get(HdrSubjectIssuer),
-		Roles:          splitRoles(h.Get(HdrSubjectRoles)),
-		OrganisationID: h.Get(HdrSubjectOrgID),
-		AgentSubject:   h.Get(HdrAgentSubject),
-		DelegationID:   h.Get(HdrDelegationID),
-		AppID:          h.Get(HdrSubjectAppID),
-		Scopes:         scopeEntries(splitRoles(h.Get(HdrSubjectScopes))),
-		DelegateeID:    h.Get(HdrSubjectDelegateeID),
+		ID:               id,
+		Email:            h.Get(HdrSubjectEmail),
+		Name:             unescapeName(h.Get(HdrSubjectName)),
+		Issuer:           h.Get(HdrSubjectIssuer),
+		Roles:            splitRoles(h.Get(HdrSubjectRoles)),
+		OrganisationID:   h.Get(HdrSubjectOrgID),
+		OrganisationName: unescapeName(h.Get(HdrSubjectOrgName)),
+		AgentSubject:     h.Get(HdrAgentSubject),
+		DelegationID:     h.Get(HdrDelegationID),
+		AppID:            h.Get(HdrSubjectAppID),
+		Scopes:           scopeEntries(splitRoles(h.Get(HdrSubjectScopes))),
+		DelegateeID:      h.Get(HdrSubjectDelegateeID),
 	}, nil
 }
 

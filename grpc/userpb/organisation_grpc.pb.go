@@ -19,8 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	OrganisationService_GetOrgAdmin_FullMethodName    = "/dx.user.v1.OrganisationService/GetOrgAdmin"
-	OrganisationService_GetDepartments_FullMethodName = "/dx.user.v1.OrganisationService/GetDepartments"
+	OrganisationService_GetOrgAdmin_FullMethodName         = "/dx.user.v1.OrganisationService/GetOrgAdmin"
+	OrganisationService_GetDepartments_FullMethodName      = "/dx.user.v1.OrganisationService/GetDepartments"
+	OrganisationService_GetUserOrganisation_FullMethodName = "/dx.user.v1.OrganisationService/GetUserOrganisation"
 )
 
 // OrganisationServiceClient is the client API for OrganisationService service.
@@ -49,6 +50,14 @@ type OrganisationServiceClient interface {
 	// a department admin may verify and list. A user who is not a member is an
 	// answer, not an error; INVALID_ARGUMENT for ids that are not UUIDs.
 	GetDepartments(ctx context.Context, in *GetDepartmentsRequest, opts ...grpc.CallOption) (*GetDepartmentsResponse, error)
+	// GetUserOrganisation is a user's name and organisation as the identity
+	// provider has them now, which a login token may not: it is as old as the
+	// login. dx-catalogue-go asks it whenever an item is created or replaced.
+	//
+	// NOT_FOUND for an unknown user; INVALID_ARGUMENT for a user_id that is not a
+	// UUID; UNAVAILABLE when the identity provider cannot answer. A user without
+	// an organisation is an answer, with both organisation fields empty.
+	GetUserOrganisation(ctx context.Context, in *GetUserOrganisationRequest, opts ...grpc.CallOption) (*GetUserOrganisationResponse, error)
 }
 
 type organisationServiceClient struct {
@@ -73,6 +82,16 @@ func (c *organisationServiceClient) GetDepartments(ctx context.Context, in *GetD
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetDepartmentsResponse)
 	err := c.cc.Invoke(ctx, OrganisationService_GetDepartments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *organisationServiceClient) GetUserOrganisation(ctx context.Context, in *GetUserOrganisationRequest, opts ...grpc.CallOption) (*GetUserOrganisationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUserOrganisationResponse)
+	err := c.cc.Invoke(ctx, OrganisationService_GetUserOrganisation_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -105,6 +124,14 @@ type OrganisationServiceServer interface {
 	// a department admin may verify and list. A user who is not a member is an
 	// answer, not an error; INVALID_ARGUMENT for ids that are not UUIDs.
 	GetDepartments(context.Context, *GetDepartmentsRequest) (*GetDepartmentsResponse, error)
+	// GetUserOrganisation is a user's name and organisation as the identity
+	// provider has them now, which a login token may not: it is as old as the
+	// login. dx-catalogue-go asks it whenever an item is created or replaced.
+	//
+	// NOT_FOUND for an unknown user; INVALID_ARGUMENT for a user_id that is not a
+	// UUID; UNAVAILABLE when the identity provider cannot answer. A user without
+	// an organisation is an answer, with both organisation fields empty.
+	GetUserOrganisation(context.Context, *GetUserOrganisationRequest) (*GetUserOrganisationResponse, error)
 	mustEmbedUnimplementedOrganisationServiceServer()
 }
 
@@ -120,6 +147,9 @@ func (UnimplementedOrganisationServiceServer) GetOrgAdmin(context.Context, *GetO
 }
 func (UnimplementedOrganisationServiceServer) GetDepartments(context.Context, *GetDepartmentsRequest) (*GetDepartmentsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetDepartments not implemented")
+}
+func (UnimplementedOrganisationServiceServer) GetUserOrganisation(context.Context, *GetUserOrganisationRequest) (*GetUserOrganisationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserOrganisation not implemented")
 }
 func (UnimplementedOrganisationServiceServer) mustEmbedUnimplementedOrganisationServiceServer() {}
 func (UnimplementedOrganisationServiceServer) testEmbeddedByValue()                             {}
@@ -178,6 +208,24 @@ func _OrganisationService_GetDepartments_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrganisationService_GetUserOrganisation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUserOrganisationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrganisationServiceServer).GetUserOrganisation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrganisationService_GetUserOrganisation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrganisationServiceServer).GetUserOrganisation(ctx, req.(*GetUserOrganisationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // OrganisationService_ServiceDesc is the grpc.ServiceDesc for OrganisationService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -192,6 +240,10 @@ var OrganisationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetDepartments",
 			Handler:    _OrganisationService_GetDepartments_Handler,
+		},
+		{
+			MethodName: "GetUserOrganisation",
+			Handler:    _OrganisationService_GetUserOrganisation_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
